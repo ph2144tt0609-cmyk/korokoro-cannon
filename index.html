@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ころころキャノン アドベンチャー</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="game-wrap">
+  <canvas id="game-canvas" width="720" height="960"></canvas>
+
+  <!-- ゲーム中のUI（うえのバー） -->
+  <div id="hud" class="hidden">
+    <div id="hud-top">
+      <div id="hud-stage" class="hud-pill">ステージ 1</div>
+      <div id="hud-hearts" class="hud-pill">❤️❤️❤️</div>
+      <div id="hud-score" class="hud-pill">⭐ 0</div>
+      <div id="hud-bullets" class="hud-pill">たま×1</div>
+      <button id="btn-pause" title="ひとやすみ">⏸</button>
+    </div>
+    <div id="hud-combo" class="hud-pill hidden"></div>
+    <div id="boss-bar-wrap" class="hidden">
+      <div id="boss-name">ボス</div>
+      <div id="boss-bar"><div id="boss-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- タイトルがめん -->
+  <div id="screen-title" class="screen active">
+    <h1 id="title-text">ころころキャノン<br>アドベンチャー</h1>
+    <svg viewBox="0 0 220 170" class="mascot" aria-hidden="true">
+      <ellipse cx="110" cy="158" rx="78" ry="10" fill="rgba(60,80,120,.12)"/>
+      <rect x="96" y="14" width="28" height="52" rx="13" fill="#7d8aa5"/>
+      <rect x="90" y="8" width="40" height="16" rx="8" fill="#67748f"/>
+      <circle cx="74" cy="142" r="16" fill="#5a6480"/>
+      <circle cx="146" cy="142" r="16" fill="#5a6480"/>
+      <circle cx="74" cy="142" r="7" fill="#8d99b8"/>
+      <circle cx="146" cy="142" r="7" fill="#8d99b8"/>
+      <circle id="mascot-body" cx="110" cy="98" r="52" fill="#5fb2ff"/>
+      <circle cx="92" cy="90" r="9" fill="#fff"/>
+      <circle cx="128" cy="90" r="9" fill="#fff"/>
+      <circle cx="93" cy="92" r="4.5" fill="#333a56"/>
+      <circle cx="129" cy="92" r="4.5" fill="#333a56"/>
+      <circle cx="80" cy="108" r="6" fill="rgba(255,140,170,.55)"/>
+      <circle cx="140" cy="108" r="6" fill="rgba(255,140,170,.55)"/>
+      <path d="M98 110 Q110 122 122 110" stroke="#333a56" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="btn-col">
+      <button id="btn-start" class="btn btn-primary">スタート</button>
+      <button id="btn-howto" class="btn">あそびかた</button>
+      <button id="btn-records" class="btn">きろく</button>
+    </div>
+    <div class="title-options">
+      <button id="btn-sound" class="btn btn-small">🔊 おと：オン</button>
+      <button id="btn-easy" class="btn btn-small">⭐ かんたんモード：オフ</button>
+    </div>
+    <div class="skin-row">
+      <span class="skin-label">キャラの いろ：</span>
+      <button class="skin-btn" data-skin="0" title="そらいろ"></button>
+      <button class="skin-btn" data-skin="1" title="ももいろ"></button>
+      <button class="skin-btn" data-skin="2" title="わかくさ"></button>
+    </div>
+  </div>
+
+  <!-- あそびかたがめん -->
+  <div id="screen-howto" class="screen">
+    <h2>あそびかた</h2>
+    <div class="howto-list">
+      <div>🖱️ マウスか ←→キーで うごくよ（たまは じどう）</div>
+      <div>🌈 ゲートは 2まいのうち 1まいだけ えらべるよ</div>
+      <div>🧱 ブロックや ロボに あたると ハートが へるよ</div>
+      <div>⚠️ とげとげブロックは こわせない！よけてね</div>
+      <div>🤖 たまを うってくる ロボも いるよ</div>
+      <div>🔥 コンボを つなぐと スコアが ふえる！</div>
+      <div>👑 ボスは HPが はんぶんで ほんきを だす！</div>
+      <div>💖 ハートが 0に なったら もういちど チャレンジ！</div>
+    </div>
+    <button id="btn-howto-back" class="btn">もどる</button>
+  </div>
+
+  <!-- ステージえらびがめん -->
+  <div id="screen-stage" class="screen">
+    <h2>ステージを えらぼう</h2>
+    <div id="stage-grid"></div>
+    <button id="btn-stage-back" class="btn">もどる</button>
+  </div>
+
+  <!-- おたすけカードがめん -->
+  <div id="screen-booster" class="screen">
+    <h2>おたすけカード</h2>
+    <p class="sub-text">1まい えらんでね（えらばなくても いいよ）</p>
+    <p id="booster-stage-label" class="sub-text strong"></p>
+    <div id="booster-cards"></div>
+    <p id="booster-target" class="sub-text"></p>
+    <button id="btn-booster-skip" class="btn btn-primary">そのまま スタート</button>
+    <button id="btn-booster-back" class="btn btn-small">もどる</button>
+  </div>
+
+  <!-- ひとやすみがめん -->
+  <div id="screen-pause" class="screen">
+    <h2>ひとやすみ ⏸</h2>
+    <div class="btn-col">
+      <button id="btn-resume" class="btn btn-primary">つづける</button>
+      <button id="btn-pause-retry" class="btn">さいしょから</button>
+      <button id="btn-pause-title" class="btn">タイトルへ</button>
+    </div>
+  </div>
+
+  <!-- クリアがめん -->
+  <div id="screen-clear" class="screen">
+    <h2>クリア！🎉</h2>
+    <div id="clear-stars"></div>
+    <p id="clear-msg" class="big-text">がんばったね！</p>
+    <p id="clear-score" class="sub-text strong">スコア：0</p>
+    <p id="clear-all" class="big-text hidden">ぜんぶ クリア！<br>きみは キャノンマスターだ！🏆</p>
+    <div class="btn-col">
+      <button id="btn-next" class="btn btn-primary">つぎへ</button>
+      <button id="btn-clear-retry" class="btn">もういちど</button>
+      <button id="btn-clear-title" class="btn">タイトルへ</button>
+    </div>
+  </div>
+
+  <!-- ゲームオーバーがめん -->
+  <div id="screen-gameover" class="screen">
+    <h2>もういちど チャレンジ！</h2>
+    <p id="go-msg" class="big-text">おしい！つぎは きっと できる！</p>
+    <p id="go-score" class="sub-text strong">スコア：0</p>
+    <div class="btn-col">
+      <button id="btn-retry" class="btn btn-primary">もういちど</button>
+      <button id="btn-go-easy" class="btn btn-small hidden">😊 かんたんモードで やってみる</button>
+      <button id="btn-go-title" class="btn">タイトルへ</button>
+    </div>
+  </div>
+
+  <!-- きろくがめん -->
+  <div id="screen-records" class="screen">
+    <h2>きろく</h2>
+    <p id="records-best" class="sub-text strong">さいこうスコア：0</p>
+    <p id="records-stars" class="sub-text strong">あつめた スター：0こ</p>
+    <div id="records-list"></div>
+    <button id="btn-records-back" class="btn">もどる</button>
+  </div>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>
